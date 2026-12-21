@@ -141,6 +141,18 @@ jobs:
               brand(helper/'Contents',suffix)
               helper.rename(helper.with_name(helper.name.replace('Electron','NeverBlown',1)))
           brand(C,'',True)
+          # Sign inner Mach-O objects before enclosing libraries and bundles.
+          import subprocess
+          F=C/'Frameworks'
+          members=sorted(F.rglob('*'),key=lambda path:-len(path.parts))
+          for child in members:
+              if child.is_symlink():continue
+              if child.is_file():
+                  with child.open('rb') as obj:magic=obj.read(4).hex()
+                  if magic not in {'cffaedfe','cafebabe','cafebabf','feedfacf'}:continue
+                  if 'Mach-O' not in subprocess.check_output(['file','-b',str(child)],text=True):continue
+              elif child.suffix not in {'.app','.framework','.xpc'} or child.parent==F:continue
+              subprocess.run(['codesign','--force','--sign','-','--timestamp=none',str(child)],check=True)
           PY
           C=image/NeverBlown.app/Contents
           for item in "$C/Frameworks/"*.framework "$C/Frameworks/"*.app image/NeverBlown.app; do
