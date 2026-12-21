@@ -54,7 +54,9 @@ Get-FileHash -LiteralPath .\neverblown-0.1.4-x64-setup.exe -Algorithm SHA256
 
 ## 自愿赞助
 
-**所有功能免费，赞助完全自愿。** 赞助用于修复问题、适配系统更新和测试 Windows 与 Mac 版本。
+**NeverBlown 的所有功能都可以免费使用。**
+
+如果你想支持后续开发，可以在这里赞助。赞助款主要用于日常维护和新版本测试。
 
 仅接受 **USDT · TRON（TRC20）**。请先确认所在地规则允许。
 
