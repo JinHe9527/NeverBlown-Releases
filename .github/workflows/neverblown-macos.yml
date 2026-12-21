@@ -1,0 +1,216 @@
+name: NeverBlown macOS release verification
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Native CPU
+        type: choice
+        options: [both, arm64, x64]
+        default: both
+        required: true
+permissions: {}
+concurrency:
+  group: neverblown-macos-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'JinHe9527/NeverBlown-Releases' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            cpu: arm64
+            runner: macos-15
+            runtime: ec1389a42e478861756d7d5d3ff57c32ae91ba925d364d6e3df1719fdef56ca6
+            asset: 916498809
+            digest: 0f9e48234cf8a6c9120fdf6d5ee609117f3f10c5183d09dff9cef20d571c4e0a
+          - arch: x64
+            cpu: x86_64
+            runner: macos-15-intel
+            runtime: f53e4d1e6b347e2812e8c16e9f0773d8bef36395cd878e1477e7bba7825f5ce1
+            asset: 916498810
+            digest: dbb573c6ede347550d20c4fbce50528045dabe1c90e8b7d730ad33391a423cb3
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    env:
+      ARCH: ${{ matrix.arch }}
+      CPU: ${{ matrix.cpu }}
+      SELECTED: ${{ inputs.build == 'both' || inputs.build == matrix.arch }}
+      IMAGE: neverblown-0.1.4-mac-${{ matrix.arch }}.dmg
+    steps:
+      - name: Fetch only the pinned distribution bundle
+        if: env.SELECTED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ matrix.asset }}
+          EXPECTED: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$CPU"
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" -H "Accept: application/octet-stream" > input.zip
+          echo "$EXPECTED  input.zip" | shasum -a 256 -c -
+      - name: Prepare the native Electron runtime
+        if: env.SELECTED == 'true'
+        env:
+          RUNTIME_HASH: ${{ matrix.runtime }}
+        run: |
+          set -euo pipefail
+          node --version
+          curl -fsSL --retry 3 "https://github.com/electron/electron/releases/download/v44.13.3/electron-v44.13.3-darwin-$ARCH.zip" -o electron.zip
+          echo "$RUNTIME_HASH  electron.zip" | shasum -a 256 -c -
+          ditto -x -k electron.zip runtime
+          unzip -q input.zip -d payload
+          test -z "$(find payload -type l -print -quit)"
+          npm install --ignore-scripts --no-audit --no-fund --save-exact @electron/asar@4.3.4 @electron/fuses@1.8.0
+          mkdir image
+          mv runtime/Electron.app image/NeverBlown.app
+          C=image/NeverBlown.app/Contents
+          rm -f "$C/Resources/default_app.asar"
+          cp payload/neverblown.icns "$C/Resources/neverblown.icns"
+          for f in runtime/LICENSE runtime/LICENSES.chromium.html; do
+            if [[ -f "$f" ]]; then cp "$f" "$C/Resources/"; fi
+          done
+          mv payload/resources/neverblown-* "$C/Resources/"
+          for svc in gateway market-service trade-service user-service; do
+            f="$C/Resources/neverblown-runtime/neverblown-$svc"
+            chmod 755 "$f"
+            test "$(lipo -archs "$f")" = "$CPU"
+            codesign --force --sign - --timestamp=none "$f"
+            codesign --verify --strict "$f"
+          done
+          test "$(lipo -archs "$C/MacOS/Electron")" = "$CPU"
+      - name: Pin signed services and harden the packaged application
+        if: env.SELECTED == 'true'
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import * as asar from '@electron/asar';
+          import { flipFuses, FuseVersion, FuseV1Options as F } from '@electron/fuses';
+          const app='image/NeverBlown.app', dir=app+'/Contents/Resources/';
+          const file=dir+'neverblown-runtime/neverblown-runtime-manifest.json';
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const m=json(file);
+          if(m.platform!=='darwin'||m.arch!==process.env.ARCH||m.scope!=='standalone'||m.services.length!==4||m.source_snapshot)throw Error('Wrong payload');
+          asar.extractAll('payload/app.asar','bundle');
+          const list='bundle/desktop/neverblown-local-resources.json';
+          const pins=json(list), services=new Set(m.services.map(s=>s.path));
+          for(const pin of pins){
+            if(!pin.path.startsWith('resources/')||pin.path.includes('..'))throw Error('Outside inventory');
+            const bytes=fs.readFileSync(dir+pin.path.slice('resources/'.length));
+            const digest=hash(bytes);
+            if(digest!==pin.sha256&&!services.has(pin.path))throw Error('Static asset changed');
+            pin.sha256=digest;
+            const row=m.files.find(f=>f.path===pin.path);
+            Object.assign(row,{sha256:digest,bytes:bytes.length});
+          }
+          for(const s of m.services)s.sha256=pins.find(r=>r.path===s.path).sha256;
+          fs.writeFileSync(list,JSON.stringify(pins));
+          const protectedBytes=fs.readFileSync(list);
+          Object.assign(m.files.find(f=>f.path==='app/desktop/neverblown-local-resources.json')||{},{sha256:hash(protectedBytes),bytes:protectedBytes.length});
+          fs.writeFileSync(file,JSON.stringify(m));
+          await asar.createPackage('bundle',dir+'app.asar');
+          fs.writeFileSync('header.sha256',hash(asar.getRawHeader(dir+'app.asar').headerString));
+          await flipFuses(app,{version:FuseVersion.V1,[F.RunAsNode]:false,[F.EnableNodeOptionsEnvironmentVariable]:false,[F.EnableNodeCliInspectArguments]:false,[F.EnableEmbeddedAsarIntegrityValidation]:true,[F.OnlyLoadAppFromAsar]:true});
+          NODE
+          python3 - <<'PY'
+          import pathlib as p,plistlib
+          C=p.Path("image/NeverBlown.app/Contents")
+          def brand(root,suffix,main=False):
+              info=root/'Info.plist'
+              data=plistlib.loads(info.read_bytes())
+              old=root/'MacOS'/data['CFBundleExecutable']
+              new=old.name.replace('Electron','NeverBlown',1)
+              old.rename(old.with_name(new))
+              data.update(CFBundleExecutable=new,CFBundleName=new,CFBundleDisplayName=new,CFBundleIdentifier='com.neverblown.desktop.local'+suffix,CFBundleShortVersionString='0.1.4',CFBundleVersion='0.1.4')
+              if main:
+                  data.pop('CFBundleIconName',None)
+                  data['CFBundleIconFile']='neverblown.icns'
+                  data['ElectronAsarIntegrity']={'Resources/app.asar':dict(algorithm='SHA256',hash=p.Path('header.sha256').read_text())}
+              info.write_bytes(plistlib.dumps(data))
+          for helper in (C/'Frameworks').glob('Electron Helper*.app'):
+              suffix='.helper'+('.'+helper.name.split('(')[1].split(')')[0].lower() if '(' in helper.name else '')
+              brand(helper/'Contents',suffix)
+              helper.rename(helper.with_name(helper.name.replace('Electron','NeverBlown',1)))
+          brand(C,'',True)
+          PY
+          C=image/NeverBlown.app/Contents
+          for item in "$C/Frameworks/"*.framework "$C/Frameworks/"*.app image/NeverBlown.app; do
+            codesign --force --sign - --timestamp=none "$item"
+          done
+          codesign --verify --deep --strict --verbose=2 image/NeverBlown.app
+      - name: Create and verify the disk image
+        if: env.SELECTED == 'true'
+        run: |
+          set -euo pipefail
+          ln -s /Applications image/Applications
+          hdiutil create -quiet -volname NeverBlown -srcfolder image -fs HFS+ -format UDZO "$IMAGE"
+          hdiutil verify "$IMAGE" >/dev/null
+          mkdir mounted installed
+          hdiutil attach -nobrowse -readonly -mountpoint "$PWD/mounted" "$IMAGE"
+          ditto mounted/NeverBlown.app installed/NeverBlown.app
+          hdiutil detach "$PWD/mounted"
+          codesign --verify --deep --strict installed/NeverBlown.app
+      - name: Exercise the installed app, local services, renderer and restart
+        if: env.SELECTED == 'true'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,subprocess,time,urllib.request,pathlib,os
+          base=pathlib.Path('installed/NeverBlown.app/Contents').resolve()
+          def fetch(port,route):
+              with urllib.request.urlopen(f'http://127.0.0.1:{port}/{route}',timeout=2) as r:
+                  return r.read()
+          def ps():
+              return subprocess.check_output(['ps','-ax','-o','pid=,ppid=,command='],text=True).splitlines()
+          previous=None
+          for cycle in range(2):
+              with open('launch.log','wb')as log:
+                  proc=subprocess.Popen([str(base/'MacOS/NeverBlown')],stdout=log,stderr=log)
+                  try:
+                      for attempt in range(80):
+                          if proc.poll()!=None:raise RuntimeError(f'App exited with code {proc.returncode}')
+                          try:
+                              html=fetch(19870,'')
+                              assert b'<html' in html.lower()
+                              records=[json.loads(fetch(p,'health')) for p in range(19871,19875)]
+                              assert {d['service'] for d in records}=={'gateway','user-service','trade-service','market-service'}
+                              ids={d['runtime_id'] for d in records}
+                              assert len(ids)==1 and next(iter(ids)) and previous not in ids
+                              assert any('NeverBlown Helper (Renderer)' in line for line in ps())
+                              assert sum('Resources/neverblown-runtime/neverblown-' in line and int(line.split(None,2)[1])==proc.pid for line in ps())==4
+                              previous=next(iter(ids))
+                              print('Native launch',cycle+1,'passed. Renderer and four independent local services verified.')
+                              break
+                          except (OSError,AssertionError,KeyError,ValueError) as error:
+                              if attempt==79:raise
+                              time.sleep(0.75)
+                  except Exception:
+                      for line in pathlib.Path('launch.log').read_text(errors='replace').splitlines()[-20:]:
+                          import re
+                          codes=re.findall(r'NEVERBLOWN_[A-Z_]+|[A-Z][a-z]+Error|ERR_[A-Z_]+|MODULE_NOT_FOUND',line)
+                          if codes:print(codes)
+                      raise
+                  finally:
+                      if proc.poll()==None:
+                          proc.terminate()
+                          proc.wait(timeout=20)
+              time.sleep(2)
+              assert not any(str(base)+'/Resources/neverblown-runtime/neverblown-' in line for line in ps()), 'Services still running'
+          PY
+          shasum -a 256 "$IMAGE" | tee "$IMAGE.sha256"
+      - name: Attach verified installer to the private draft only
+        if: env.SELECTED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/491419541" --jq .draft)" = true
+          gh release upload neverblown-mac-validation-014 "$IMAGE" "$IMAGE.sha256" --repo "$GITHUB_REPOSITORY"
+
