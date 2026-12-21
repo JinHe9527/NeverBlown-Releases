@@ -10,7 +10,7 @@ on:
         required: true
 permissions: {}
 concurrency:
-  group: neverblown-macos-release
+  group: neverblown-macos-release-${{ inputs.build }}
   cancel-in-progress: false
 jobs:
   verify:
@@ -24,7 +24,7 @@ jobs:
         include:
           - arch: arm64
             cpu: arm64
-            runner: macos-15
+            runner: macos-26
             runtime: ec1389a42e478861756d7d5d3ff57c32ae91ba925d364d6e3df1719fdef56ca6
             asset: 916498809
             digest: 0f9e48234cf8a6c9120fdf6d5ee609117f3f10c5183d09dff9cef20d571c4e0a
