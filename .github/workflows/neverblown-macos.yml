@@ -15,6 +15,7 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'JinHe9527/NeverBlown-Releases' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    name: NeverBlown native ${{ matrix.arch }}
     permissions:
       contents: write
     strategy:
@@ -125,7 +126,8 @@ jobs:
           def brand(root,suffix,main=False):
               info=root/'Info.plist'
               data=plistlib.loads(info.read_bytes())
-              old=root/'MacOS'/data['CFBundleExecutable']
+              old=root/'MacOS'/(data.get('CFBundleExecutable') or root.parent.stem)
+              if not old.is_file():raise RuntimeError(str(old))
               new=old.name.replace('Electron','NeverBlown',1)
               old.rename(old.with_name(new))
               data.update(CFBundleExecutable=new,CFBundleName=new,CFBundleDisplayName=new,CFBundleIdentifier='com.neverblown.desktop.local'+suffix,CFBundleShortVersionString='0.1.4',CFBundleVersion='0.1.4')
