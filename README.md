@@ -1,20 +1,24 @@
 # NeverBlown
 
-**Windows x64 桌面版 · 免费下载，免费使用**
+**Windows 和 macOS 桌面版 · 免费下载，免费使用**
 
 NeverBlown 把交易前的风险预算、持仓中的操作记录和平仓后的复盘放在同一台电脑上。可以先用本地模拟熟悉流程。软件提供自愿赞助入口，是否赞助不影响功能使用。
 
 [支持项目 · 自愿赞助](#自愿赞助)
 
-## 下载
+## 选择适合你的版本
 
-[**查看最新稳定版并免费下载**](https://github.com/JinHe9527/NeverBlown-Releases/releases/latest)
+| 系统 | 免费下载 | 说明与校验 |
+| --- | --- | --- |
+| Windows 64 位 | [下载安装包 · v0.1.4](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4/neverblown-0.1.4-x64-setup.exe) | [稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4) |
+| Mac · Apple 芯片（M 系列） | [下载 arm64 磁盘映像](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4-mac-beta.1/neverblown-0.1.4-mac-arm64.dmg) | [测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1) |
+| Mac · Intel 处理器 | [下载 x64 磁盘映像](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4-mac-beta.1/neverblown-0.1.4-mac-x64.dmg) | [测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1) |
 
-在发布页的 **Assets** 下选择文件名以 `-x64-setup.exe` 结尾的安装包。可同时下载 `SHA256SUMS.txt` 核对文件。GitHub 自动生成的 Source code 压缩包只包含这个发布仓库的说明文件。
+**Mac 用户请注意**　点  →「关于本机」查看芯片。两款 Mac 安装包均为 v0.1.4 测试版，仅做临时签名，没有 Apple Developer ID 签名或 Apple 公证，macOS 可能阻止启动。请先阅读[安装与校验说明](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1)，保留系统安全设置。
 
-本仓库提供桌面安装包、校验文件、版本说明和打包验证流程，不含应用源码。软件本身免费，使用第三方平台时可能另有费用。
+本仓库提供桌面安装包、校验文件、说明和打包验证流程。GitHub 自动生成的 Source code 压缩包不含软件源码。软件本身免费，使用第三方平台时可能另有费用。
 
-## 安装与校验
+## Windows 安装与校验
 
 1. 升级前备份本机记录。下载后先核对发布者为 `JinHe9527/NeverBlown-Releases`，并确认版本和文件名。
 2. v0.1.4 的安装包未使用 Windows 代码签名证书。在下载目录打开 PowerShell，运行下方命令。其他版本请替换为对应的安装包文件名。
