@@ -24,7 +24,7 @@ jobs:
         include:
           - arch: arm64
             cpu: arm64
-            runner: macos-26
+            runner: macos-15
             runtime: ec1389a42e478861756d7d5d3ff57c32ae91ba925d364d6e3df1719fdef56ca6
             asset: 922669829
             digest: 18e166665052dae0caffea7b51b7c42fda11b7027c6a42b5b4e44b4ab54b66eb
