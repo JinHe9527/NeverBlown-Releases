@@ -24,16 +24,16 @@ jobs:
         include:
           - arch: arm64
             cpu: arm64
-            runner: ${{ inputs.build == 'arm64-cross' && 'macos-15-intel' || 'macos-15' }}
+            runner: ${{ inputs.build == 'arm64-cross' && 'macos-15-intel' || 'macos-latest' }}
             runtime: ec1389a42e478861756d7d5d3ff57c32ae91ba925d364d6e3df1719fdef56ca6
-            asset: 924437351
-            digest: 16e44692c3314e53a94bb4cb324b28d1730c64b7c80556f92bea5f01219d5880
+            asset: 924513934
+            digest: bee309e185508e724f4e965b68a414649a3ec6819f2da87b207a7e1b78ae1459
           - arch: x64
             cpu: x86_64
             runner: macos-15-intel
             runtime: f53e4d1e6b347e2812e8c16e9f0773d8bef36395cd878e1477e7bba7825f5ce1
-            asset: 924437855
-            digest: 6ed6bbadf34a390a7c7c27adbc910edc87ecbaa28ae1410a131cfd13f3633cb5
+            asset: 924514286
+            digest: f097e7032ec47e13dacdd1555183576547768a569539546ffb0f37d14538a8cd
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 14
     env:
