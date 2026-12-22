@@ -26,21 +26,21 @@ jobs:
             cpu: arm64
             runner: ${{ inputs.build == 'arm64-cross' && 'macos-15-intel' || 'macos-15' }}
             runtime: ec1389a42e478861756d7d5d3ff57c32ae91ba925d364d6e3df1719fdef56ca6
-            asset: 922669829
-            digest: 18e166665052dae0caffea7b51b7c42fda11b7027c6a42b5b4e44b4ab54b66eb
+            asset: 924437351
+            digest: 16e44692c3314e53a94bb4cb324b28d1730c64b7c80556f92bea5f01219d5880
           - arch: x64
             cpu: x86_64
             runner: macos-15-intel
             runtime: f53e4d1e6b347e2812e8c16e9f0773d8bef36395cd878e1477e7bba7825f5ce1
-            asset: 922669826
-            digest: 490dfd292f448b167957c70e32775c705484d8211224d598c7b150f6c274eb3b
+            asset: 924437855
+            digest: 6ed6bbadf34a390a7c7c27adbc910edc87ecbaa28ae1410a131cfd13f3633cb5
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 14
     env:
       ARCH: ${{ matrix.arch }}
       CPU: ${{ matrix.cpu }}
       SELECTED: ${{ inputs.build == 'both' || inputs.build == matrix.arch || (inputs.build == 'arm64-cross' && matrix.arch == 'arm64') }}
-      IMAGE: neverblown-0.1.5-mac-${{ matrix.arch }}.dmg
+      IMAGE: neverblown-0.1.7-mac-${{ matrix.arch }}.dmg
     steps:
       - name: Fetch only the pinned distribution bundle
         if: env.SELECTED == 'true'
@@ -135,7 +135,7 @@ jobs:
               if not old.is_file():raise RuntimeError(str(old))
               new=old.name.replace('Electron','NeverBlown',1)
               old.rename(old.with_name(new))
-              data.update(CFBundleExecutable=new,CFBundleName=new,CFBundleDisplayName=new,CFBundleIdentifier='com.neverblown.desktop.local'+suffix,CFBundleShortVersionString='0.1.5',CFBundleVersion='0.1.5')
+              data.update(CFBundleExecutable=new,CFBundleName=new,CFBundleDisplayName=new,CFBundleIdentifier='com.neverblown.desktop.local'+suffix,CFBundleShortVersionString='0.1.7',CFBundleVersion='0.1.7')
               if main:
                   data.pop('CFBundleIconName',None)
                   data['CFBundleIconFile']='neverblown.icns'
@@ -242,6 +242,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/493168830" --jq .draft)" = true
-          gh release upload v0.1.5-mac-beta.1 "$IMAGE" "$IMAGE.sha256" --repo "$GITHUB_REPOSITORY"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/493690759" --jq .draft)" = true
+          gh release upload v0.1.7-mac-beta.1 "$IMAGE" "$IMAGE.sha256" --repo "$GITHUB_REPOSITORY"
 
