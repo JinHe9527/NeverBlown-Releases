@@ -5,15 +5,15 @@
     "sha256": "4b68481ff91517f3bb807bc1540cff73f848f2fa03f54fcab232cee32fd7eb7b"
   },
   "darwin-arm64": {
-    "version": "0.1.4",
+    "version": "0.1.5",
     "beta": 1,
-    "bytes": 163394296,
-    "sha256": "e8ad96c09757bb47ee80d60ee8b3fc49d3e582a84eaa1ea9bf4177e28fa6fae6"
+    "bytes": 164650098,
+    "sha256": "80b15ad3fff25011538721e7e4e735f83ba07e5447cb0cb7b54508de037b74a7"
   },
   "darwin-x64": {
-    "version": "0.1.4",
+    "version": "0.1.5",
     "beta": 1,
-    "bytes": 174022434,
-    "sha256": "7e8a182c1c62cb6ab2d6472e7233a7a9a12f19b9e3e2e0ab0acc0ad7d811a1b4"
+    "bytes": 173785210,
+    "sha256": "e9265fac52c98049008b5302351d9a04a2232cf6d1590d05f1271f753a46d1e0"
   }
 }
