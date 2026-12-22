@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       build:
-        description: Native CPU
+        description: Mac build (arm64-cross verifies the package on Intel without launching it)
         type: choice
-        options: [both, arm64, x64]
+        options: [both, arm64, x64, arm64-cross]
         default: both
         required: true
 permissions: {}
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'JinHe9527/NeverBlown-Releases' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
-    name: NeverBlown native ${{ matrix.arch }}
+    name: NeverBlown macOS ${{ matrix.arch }}
     permissions:
       contents: write
     strategy:
@@ -24,7 +24,7 @@ jobs:
         include:
           - arch: arm64
             cpu: arm64
-            runner: macos-15
+            runner: ${{ inputs.build == 'arm64-cross' && 'macos-15-intel' || 'macos-15' }}
             runtime: ec1389a42e478861756d7d5d3ff57c32ae91ba925d364d6e3df1719fdef56ca6
             asset: 922669829
             digest: 18e166665052dae0caffea7b51b7c42fda11b7027c6a42b5b4e44b4ab54b66eb
@@ -39,7 +39,7 @@ jobs:
     env:
       ARCH: ${{ matrix.arch }}
       CPU: ${{ matrix.cpu }}
-      SELECTED: ${{ inputs.build == 'both' || inputs.build == matrix.arch }}
+      SELECTED: ${{ inputs.build == 'both' || inputs.build == matrix.arch || (inputs.build == 'arm64-cross' && matrix.arch == 'arm64') }}
       IMAGE: neverblown-0.1.5-mac-${{ matrix.arch }}.dmg
     steps:
       - name: Fetch only the pinned distribution bundle
@@ -50,7 +50,12 @@ jobs:
           EXPECTED: ${{ matrix.digest }}
         run: |
           set -euo pipefail
-          test "$(uname -m)" = "$CPU"
+          if [ "${{ inputs.build }}" = "arm64-cross" ]; then
+            test "$CPU" = arm64
+            test "$(uname -m)" = x86_64
+          else
+            test "$(uname -m)" = "$CPU"
+          fi
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
           gh api "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" -H "Accept: application/octet-stream" > input.zip
           echo "$EXPECTED  input.zip" | shasum -a 256 -c -
@@ -171,8 +176,16 @@ jobs:
           ditto mounted/NeverBlown.app installed/NeverBlown.app
           hdiutil detach "$PWD/mounted"
           codesign --verify --deep --strict installed/NeverBlown.app
+          C=installed/NeverBlown.app/Contents
+          test "$(lipo -archs "$C/MacOS/NeverBlown")" = "$CPU"
+          for binary in "$C/Resources/neverblown-runtime/"*; do
+            if file -b "$binary" | grep -q Mach-O; then
+              test "$(lipo -archs "$binary")" = "$CPU"
+            fi
+          done
+          echo "Verified installed architecture $CPU and signed app contents."
       - name: Exercise the installed app, local services, renderer and restart
-        if: env.SELECTED == 'true'
+        if: env.SELECTED == 'true' && inputs.build != 'arm64-cross'
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -218,6 +231,10 @@ jobs:
               time.sleep(2)
               assert not any(str(base)+'/Resources/neverblown-runtime/neverblown-' in line for line in ps()), 'Services still running'
           PY
+      - name: Compute verified image checksum
+        if: env.SELECTED == 'true'
+        run: |
+          set -euo pipefail
           shasum -a 256 "$IMAGE" | tee "$IMAGE.sha256"
       - name: Attach verified installer to the private draft only
         if: env.SELECTED == 'true'
