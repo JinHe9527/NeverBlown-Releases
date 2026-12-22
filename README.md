@@ -10,7 +10,7 @@
 
 | 系统 | 安装包 | 版本说明与校验 |
 | --- | --- | --- |
-| Windows 64 位 | [下载 EXE](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.5/neverblown-0.1.5-x64-setup.exe) | [v0.1.5 稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.5) |
+| Windows 64 位 | [下载 EXE](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.5/neverblown-0.1.6-x64-setup.exe) | [v0.1.6 稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.6) |
 | Mac · Apple 芯片（M 系列） | [下载 DMG · arm64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4-mac-beta.1/neverblown-0.1.4-mac-arm64.dmg) | [v0.1.4 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1) |
 | Mac · Intel | [下载 DMG · x64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4-mac-beta.1/neverblown-0.1.4-mac-x64.dmg) | [v0.1.4 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1) |
 
@@ -24,7 +24,7 @@
 **Windows**　安装包未签名。在下载目录打开 PowerShell，用以下命令计算文件的 SHA-256。
 
 ```powershell
-Get-FileHash -LiteralPath .\neverblown-0.1.5-x64-setup.exe -Algorithm SHA256
+Get-FileHash -LiteralPath .\neverblown-0.1.6-x64-setup.exe -Algorithm SHA256
 ```
 
 **Mac**　在苹果菜单 →「关于本机」查看芯片。两款测试版仅做了临时签名，未经 Apple Developer ID 签名和公证，macOS 可能阻止启动。请保留系统安全设置，参阅 [Mac 安装与校验说明](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1)。

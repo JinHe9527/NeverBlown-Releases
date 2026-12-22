@@ -1,8 +1,8 @@
 {
   "win32-x64": {
-    "version": "0.1.5",
-    "bytes": 126476165,
-    "sha256": "cfbb3c375f2c2735f68b41e6e6338029e494256b1e8108d9aa85372dfb8736f3"
+    "version": "0.1.6",
+    "bytes": 126477444,
+    "sha256": "4b68481ff91517f3bb807bc1540cff73f848f2fa03f54fcab232cee32fd7eb7b"
   },
   "darwin-arm64": {
     "version": "0.1.4",
