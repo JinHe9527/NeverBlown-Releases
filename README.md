@@ -10,9 +10,9 @@
 
 | 系统 | 安装包 | 版本说明与校验 |
 | --- | --- | --- |
-| Windows 64 位 | [下载 EXE](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.6/neverblown-0.1.6-x64-setup.exe) | [v0.1.6 稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.6) |
-| Mac · Apple 芯片（M 系列） | [下载 DMG · arm64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.5-mac-beta.1/neverblown-0.1.5-mac-arm64.dmg) | [v0.1.5 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.5-mac-beta.1) |
-| Mac · Intel | [下载 DMG · x64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.5-mac-beta.1/neverblown-0.1.5-mac-x64.dmg) | [v0.1.5 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.5-mac-beta.1) |
+| Windows 64 位 | [下载 EXE](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.7/neverblown-0.1.7-x64-setup.exe) | [v0.1.7 稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.7) |
+| Mac · Apple 芯片（M 系列） | [下载 DMG · arm64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.7-mac-beta.1/neverblown-0.1.7-mac-arm64.dmg) | [v0.1.7 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.7-mac-beta.1) |
+| Mac · Intel | [下载 DMG · x64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.7-mac-beta.1/neverblown-0.1.7-mac-x64.dmg) | [v0.1.7 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.7-mac-beta.1) |
 
 从 0.1.4 升级，请先下载上表中对应的安装包。自 0.1.5 起，可在「设置 → 通用 → 桌面更新」里检查新版、下载安装包并自动核对 SHA-256。请在安装前备份本机记录并退出应用。
 
@@ -24,10 +24,10 @@
 **Windows**　安装包未签名。在下载目录打开 PowerShell，用以下命令计算文件的 SHA-256。
 
 ```powershell
-Get-FileHash -LiteralPath .\neverblown-0.1.6-x64-setup.exe -Algorithm SHA256
+Get-FileHash -LiteralPath .\neverblown-0.1.7-x64-setup.exe -Algorithm SHA256
 ```
 
-**Mac**　在苹果菜单 →「关于本机」查看芯片。Apple 芯片版为交叉打包，尚未在 Apple 芯片上启动测试。两款测试版仅做了临时签名，未经 Apple Developer ID 签名和公证，macOS 可能阻止启动。请保留系统安全设置，参阅 [Mac 安装与校验说明](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.5-mac-beta.1)。
+**Mac**　在苹果菜单 →「关于本机」查看芯片。Apple 芯片版为交叉打包，尚未在 Apple 芯片上启动测试。两款测试版仅做了临时签名，未经 Apple Developer ID 签名和公证，macOS 可能阻止启动。请保留系统安全设置，参阅 [Mac 安装与校验说明](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.7-mac-beta.1)。
 
 本仓库用于发布安装包、校验文件、说明和打包验证流程。GitHub 自动生成的 Source code 压缩包不含应用源码。
 
