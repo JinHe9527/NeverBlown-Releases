@@ -10,7 +10,7 @@
 
 | 系统 | 安装包 | 版本说明与校验 |
 | --- | --- | --- |
-| Windows 64 位 | [下载 EXE](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.5/neverblown-0.1.6-x64-setup.exe) | [v0.1.6 稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.6) |
+| Windows 64 位 | [下载 EXE](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.6/neverblown-0.1.6-x64-setup.exe) | [v0.1.6 稳定版 · 未签名](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.6) |
 | Mac · Apple 芯片（M 系列） | [下载 DMG · arm64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4-mac-beta.1/neverblown-0.1.4-mac-arm64.dmg) | [v0.1.4 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1) |
 | Mac · Intel | [下载 DMG · x64](https://github.com/JinHe9527/NeverBlown-Releases/releases/download/v0.1.4-mac-beta.1/neverblown-0.1.4-mac-x64.dmg) | [v0.1.4 测试版 · 未公证](https://github.com/JinHe9527/NeverBlown-Releases/releases/tag/v0.1.4-mac-beta.1) |
 
